@@ -1,0 +1,11 @@
+# Failed Logins
+index=security_logs sourcetype=auth.log "failed password" | stats count by source_ip, user
+
+# Successful Logins
+index=security_logs sourcetype=auth.log "accepted password" | stats count by source_ip, user
+
+# Brute Force Detection
+index=security_logs sourcetype=auth.log ("failed password" OR "accepted password")
+| stats count(eval(searchmatch("failed password"))) as failed,
+count(eval(searchmatch("accepted password"))) as success by source_ip, user
+| where failed > 10 AND success > 0
